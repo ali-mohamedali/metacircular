@@ -302,9 +302,12 @@
   (caddr form))
 
 (defun eval-set-exp (form env)
-  (bind (set-exp-symbol form)
-	(set-exp-value form)
-	env))
+  (cond ((null env) nil)
+	((get-binding (set-exp-symbol form) env)
+	 (bind (set-exp-symbol form)
+	       (eval-here (set-exp-value form) env)
+	       env))
+	(t (eval-set-exp form (enclosing-env env)))))
 
 (add-primitive 'cons
 	       #'(lambda (x y)
