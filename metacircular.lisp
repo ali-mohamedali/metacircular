@@ -36,10 +36,7 @@
 
 (defun bind (sym val env)
   (if (not (null env))
-      (let ((frame (get-binding sym env)))
-	(if frame
-	    (setf frame val)
-	    (add-frame sym val env)))
+      (setf (gethash sym (env-frames env)) val)
       nil))
 
 (defun add-syntactic-form-entry (tag pred eval-rule)
