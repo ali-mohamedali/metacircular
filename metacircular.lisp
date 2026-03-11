@@ -104,12 +104,12 @@
   (cdadr form))
 
 (defun function-definition-body (form)
-  `(begin ,@(cddr form)))
+  (cddr form))
 
 (defun function-definition->definition (form)
-  (list 'define (function-definition-name form)
-	(list 'lambda (function-definition-params form)
-	      (function-definition-body form))))
+  `(define ,(function-definition-name form)
+	(lambda ,(function-definition-params form)
+	  ,@(function-definition-body form))))
 
 (defun eval-function-definition (form env)
   (eval-here (function-definition->definition form)
@@ -139,14 +139,14 @@
   (cadr form))
 
 (defun lambda-body (form)
-  `(begin ,@(cddr form)))
+  (cddr form))
 
 (defun eval-lambda (form env)
   (make-closure form env))
 
 (defun make-closure (form env)
   (list 'closure (list (lambda-params form)
-		       (lambda-body form))
+		       `(begin ,@(lambda-body form)))
 	env))
 
 (defun closure? (form)
@@ -383,8 +383,12 @@
 
 (defun metacircular-loop ()
   (format t "~&>")
-  (let ((input (read)))
-    (print (eval-here input *global-env*)))
+  (let* ((input (read))
+	 (result (eval-here input *global-env*)))
+    (if (closure? result)
+	(print `(lambda ,(closure-params result)
+		  ,@(cdr (closure-body result))))
+	(print result)))
   (metacircular-loop))
 
 (metacircular)
