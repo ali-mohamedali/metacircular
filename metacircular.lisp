@@ -321,7 +321,6 @@
 (add-primitive 'eq?
 	       #'(lambda (x y) (eq x y)))
 (add-primitive 'list #'list)
-(add-primitive 'append #'append)
 (add-primitive 'null #'false-exp?)
 
 (add-primitive '+
@@ -382,9 +381,9 @@
   (metacircular-loop))
 
 (defun metacircular-loop ()
-  (format t "~&>")
-  (let* ((input (read))
-	 (result (eval-here input *global-env*)))
+  (format t "~%> ")
+  (setq input (read))
+  (let ((result (eval-here input *global-env*)))
     (if (closure? result)
 	(print `(lambda ,(closure-params result)
 		  ,@(cdr (closure-body result))))
